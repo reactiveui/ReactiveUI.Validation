@@ -16,7 +16,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Tests for INotifyDataErrorInfo support.</summary>
-public class NotifyDataErrorInfoTests
+public partial class NotifyDataErrorInfoTests
 {
     /// <summary>Reusable error message for name validation.</summary>
     private const string NameShouldNotBeEmptyMessage = "Name shouldn't be empty.";
