@@ -27,7 +27,6 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="ReactiveUI.Validation.Tests" />
-    <InternalsVisibleTo Include="ReactiveUI.Validation.AndroidX" />
   </ItemGroup>
 
   <ItemGroup Condition="$(TargetFramework.StartsWith('net4'))">
