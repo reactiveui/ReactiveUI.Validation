@@ -24,7 +24,10 @@ public sealed class ValidationBinding : IValidationBinding
         + "Removing it changes the arity of a public method and breaks every existing caller.";
 
     /// <summary>The subscription to the binding observable that keeps the validation binding active.</summary>
-    private IDisposable? _disposable;
+    private readonly IDisposable _disposable;
+
+    /// <summary>Set to 1 by the first call to <see cref="Dispose()"/>.</summary>
+    private int _isDisposed;
 
     /// <summary>Initializes a new instance of the <see cref="ValidationBinding"/> class.</summary>
     /// <param name="bindingObservable">The observable that drives the validation binding updates.</param>
@@ -446,9 +449,13 @@ public sealed class ValidationBinding : IValidationBinding
             return;
         }
 
-        // IDisposable.Dispose must tolerate being called more than once, and the first call clears the field.
-        _disposable?.Dispose();
-        _disposable = null;
+        // IDisposable.Dispose must tolerate repeated and concurrent calls, so the exchange lets exactly one caller dispose the subscription.
+        if (Interlocked.Exchange(ref _isDisposed, 1) != 0)
+        {
+            return;
+        }
+
+        _disposable.Dispose();
     }
 
     /// <summary>Formats each state and returns the first message that is not empty.</summary>

@@ -21,6 +21,9 @@ public partial class ValidationBindingTests
     /// <summary>The largest number of name changes.</summary>
     private const int MaxChanges = 15;
 
+    /// <summary>The largest number of threads that dispose a binding at once.</summary>
+    private const int MaxThreads = 8;
+
     /// <summary>The largest length of a name and of a rule threshold.</summary>
     private const int MaxLength = 6;
 
@@ -128,6 +131,28 @@ public partial class ValidationBindingTests
                 await Assert.That(view.NameErrorLabel).IsEqualTo(frozen);
                 await Assert.That(() => binding.Dispose()).ThrowsNothing();
             }
+        });
+
+    /// <summary>Verifies that disposing from several threads at once disposes the inner subscription exactly once.</summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public Task ConcurrentDisposeDisposesTheSubscriptionOnce() =>
+        Gen.Int[2, MaxThreads].SampleAsync(static async threads =>
+        {
+            var source = new DisposalCountingObservable();
+            var binding = new ValidationBinding(source);
+            using var gate = new ManualResetEventSlim(false);
+            var workers = Enumerable.Range(0, threads).Select(_ => Task.Run(() =>
+            {
+                gate.Wait();
+                binding.Dispose();
+            })).ToArray();
+
+            gate.Set();
+            await Task.WhenAll(workers);
+
+            await Assert.That(source.Disposals).IsEqualTo(1);
         });
 
     /// <summary>Creates a generator of rule thresholds, at least one rule so that the context has a component.</summary>
