@@ -2,6 +2,7 @@
 // ReactiveUI and Contributors licenses this file to you under the MIT license.
 // See the LICENSE file in the project root for full license information.
 
+using System.Linq.Expressions;
 using System.Reactive.Subjects;
 using System.Runtime.CompilerServices;
 
@@ -28,6 +29,12 @@ internal sealed class ControlledValidation : ObservableValidationBase<TestViewMo
     /// <param name="states">The subject the component observes.</param>
     private ControlledValidation(ReplaySubject<IValidationState> states)
         : base(states) => _states = states;
+
+    /// <summary>Records a view model property as one this component validates.</summary>
+    /// <typeparam name="TProp">The property type.</typeparam>
+    /// <param name="property">The property expression.</param>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    internal void Track<TProp>(Expression<Func<TestViewModel, TProp>> property) => AddProperty(property);
 
     /// <summary>Gives the component a new validity and message.</summary>
     /// <param name="isValid">Whether the component is valid.</param>
