@@ -14,7 +14,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Contains tests for validation binding extensions.</summary>
-public class ValidationBindingTests
+public partial class ValidationBindingTests
 {
     /// <summary>A name used to make two properties match.</summary>
     private const string BongoName = "Bongo";

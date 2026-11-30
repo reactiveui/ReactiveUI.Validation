@@ -24,7 +24,7 @@ public sealed class ValidationBinding : IValidationBinding
         + "Removing it changes the arity of a public method and breaks every existing caller.";
 
     /// <summary>The subscription to the binding observable that keeps the validation binding active.</summary>
-    private IDisposable _disposable;
+    private IDisposable? _disposable;
 
     /// <summary>Initializes a new instance of the <see cref="ValidationBinding"/> class.</summary>
     /// <param name="bindingObservable">The observable that drives the validation binding updates.</param>
@@ -446,8 +446,9 @@ public sealed class ValidationBinding : IValidationBinding
             return;
         }
 
-        _disposable.Dispose();
-        _disposable = null!;
+        // IDisposable.Dispose must tolerate being called more than once, and the first call clears the field.
+        _disposable?.Dispose();
+        _disposable = null;
     }
 
     /// <summary>Formats each state and returns the first message that is not empty.</summary>
