@@ -19,4 +19,9 @@
   <ItemGroup>
     <ProjectReference Include="..\ReactiveUI.Validation\ReactiveUI.Validation.csproj" />
   </ItemGroup>
+  <!-- Internal helpers shared with the other Validation packages; each package compiles its own copy. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>

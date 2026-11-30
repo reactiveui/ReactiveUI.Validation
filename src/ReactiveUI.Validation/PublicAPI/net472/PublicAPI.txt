@@ -1,4 +1,3 @@
-[assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ReactiveUI.Validation.AndroidX")]
 [assembly: System.Runtime.CompilerServices.InternalsVisibleTo("ReactiveUI.Validation.Tests")]
 namespace ReactiveUI.Validation.Abstractions
 {
