@@ -11,7 +11,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Tests for <see cref="ArrayPoolExtensions"/>.</summary>
-public class ArrayPoolExtensionsTests
+public partial class ArrayPoolExtensionsTests
 {
     /// <summary>The size of the first array rented from the pool.</summary>
     private const int InitialSize = 4;

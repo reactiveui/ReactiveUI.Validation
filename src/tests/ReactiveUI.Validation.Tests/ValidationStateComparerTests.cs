@@ -10,7 +10,7 @@ namespace ReactiveUI.Validation.Tests;
 
 /// <summary>Tests for <see cref="ValidationStateComparer"/>.</summary>
 [System.Diagnostics.DebuggerDisplay("ValidationStateComparerTests: {_comparer}")]
-public class ValidationStateComparerTests
+public partial class ValidationStateComparerTests
 {
     /// <summary>A simple error text.</summary>
     private const string ErrorText = "Error";

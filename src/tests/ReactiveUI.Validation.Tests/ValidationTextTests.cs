@@ -12,7 +12,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Tests for <see cref="ValidationContext"/>.</summary>
-public class ValidationTextTests
+public partial class ValidationTextTests
 {
     /// <summary>A simple error text.</summary>
     private const string ErrorText = "Error";

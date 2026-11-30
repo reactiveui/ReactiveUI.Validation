@@ -14,7 +14,7 @@ namespace ReactiveUI.Validation.Tests;
 
 /// <summary>Tests for the generic <see cref="ObservableValidation{TViewModel, TValue}"/> and for <see cref="ObservableValidation{TViewModel,TValue,TProp}"/> as well.</summary>
 [System.Diagnostics.DebuggerDisplay("ObservableValidationTests: {_validState}")]
-public class ObservableValidationTests
+public partial class ObservableValidationTests
 {
     /// <summary>The error message used by rules in these tests.</summary>
     private const string BrokenMessage = "broken";

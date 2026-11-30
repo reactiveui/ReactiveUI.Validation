@@ -19,6 +19,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="CsCheck" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="$(ValidationNamespaceRoot).Tests.Models" />
     <Using Include="ReactiveUI.Reactive" />
     <Using Include="ReactiveUI.Reactive.Builder" />

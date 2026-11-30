@@ -12,7 +12,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Tests for <see cref="BasePropertyValidation{TViewModel}"/>.</summary>
-public class PropertyValidationTests
+public partial class PropertyValidationTests
 {
     /// <summary>The error message used by rules in these tests.</summary>
     private const string BrokenMessage = "broken";
