@@ -458,8 +458,13 @@ test_results/
 # Claude Settings
 .claude/
 
+# Operating system files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
 # Project specific
 src/ReactiveUI.Events*/Events_*.cs
-.DS_Store
 src/*.Tests/API/*.received.txt
 dotnet-install.sh
