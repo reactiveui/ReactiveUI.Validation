@@ -116,7 +116,10 @@ public static class ValidationText
                 currentIndex++;
             }
 
-            return CreateValidationText(texts, currentIndex);
+            // The pooled array is cleared and returned below, so a multi-item result must always own a copy.
+            return currentIndex > 1
+                ? new ArrayValidationText(CopyArray(texts, currentIndex))
+                : CreateValidationText(texts, currentIndex);
         }
         finally
         {
