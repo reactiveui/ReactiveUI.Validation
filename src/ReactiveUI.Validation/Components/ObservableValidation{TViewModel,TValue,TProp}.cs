@@ -16,10 +16,6 @@ namespace ReactiveUI.Validation.Components;
 /// A validation component that is based on an <see cref="IObservable{T}"/>. Validates a single property.
 /// Though in the passed observable more properties can be referenced via a call to WhenAnyValue.
 /// </summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage(
-    "Design",
-    "CA1005:Avoid excessive parameters on generic types",
-    Justification = "Public type shipped with three type parameters; each one types a constructor argument, and removing one breaks every existing caller.")]
 public sealed class ObservableValidation<TViewModel, TValue, TProp> : ObservableValidationBase<TViewModel, TValue>
 {
     /// <summary>Initializes a new instance of the <see cref="ObservableValidation{TViewModel,TValue,TProp}"/> class.</summary>
