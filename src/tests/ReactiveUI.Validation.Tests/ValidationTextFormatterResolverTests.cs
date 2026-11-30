@@ -9,7 +9,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Tests for <see cref="ValidationTextFormatterResolver"/>.</summary>
-public class ValidationTextFormatterResolverTests
+public partial class ValidationTextFormatterResolverTests
 {
     /// <summary>Verifies that a resolver which throws for unregistered services falls back to the default formatter.</summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>

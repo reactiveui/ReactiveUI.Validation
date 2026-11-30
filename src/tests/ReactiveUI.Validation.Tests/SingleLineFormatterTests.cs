@@ -33,6 +33,24 @@ public class SingleLineFormatterTests
         });
     }
 
+    /// <summary>Verifies that a null separator concatenates the messages, and that no messages or one empty message format as empty for any separator.</summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task NullSeparatorConcatenatesAndNoneAndEmptyFormatAsEmpty()
+    {
+        var generator = Gen.Select(Gen.String[0, 5].Array[0, MaxItems], Gen.String[0, 3].Null());
+
+        await generator.SampleAsync(static async (messages, separator) =>
+        {
+            using (Assert.Multiple())
+            {
+                await Assert.That(new SingleLineFormatter().Format(ValidationText.Create(messages))).IsEqualTo(string.Concat(messages));
+                await Assert.That(new SingleLineFormatter(separator).Format(ValidationText.None)).IsEqualTo(string.Empty);
+                await Assert.That(new SingleLineFormatter(separator).Format(ValidationText.Empty)).IsEqualTo(string.Empty);
+            }
+        });
+    }
+
     /// <summary>Verifies that the default formatter joins with a single space and null formats as empty.</summary>
     /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
     [Test]

@@ -12,7 +12,7 @@ namespace ReactiveUI.Validation.Tests;
 #endif
 
 /// <summary>Tests for internal collection types: <see cref="SingleValidationText"/>, <see cref="ArrayValidationText"/>, and <see cref="ReadOnlyDisposableCollection{T}"/>.</summary>
-public class InternalCollectionTests
+public partial class InternalCollectionTests
 {
     /// <summary>A sample single word text.</summary>
     private const string HelloText = "hello";

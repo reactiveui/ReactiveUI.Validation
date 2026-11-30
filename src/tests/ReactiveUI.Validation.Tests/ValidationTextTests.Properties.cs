@@ -179,6 +179,84 @@ public partial class ValidationTextTests
         });
     }
 
+    /// <summary>Verifies that text built from a list or array and a count keeps the leading items, uses the shared singletons and owns its items.</summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task CreateValidationTextKeepsTheLeadingItemsAndOwnsThem()
+    {
+        var generator = Gen.Select(Gen.String[0, 3].Array[0, MaxItems], Gen.Int[0, MaxItems], Gen.Bool);
+
+        await generator.SampleAsync(static async (items, take, fromList) =>
+        {
+            var count = Math.Min(take, items.Length);
+            var expected = items.Take(count).ToArray();
+            IReadOnlyList<string> source = fromList ? items.ToList() : items.ToArray();
+
+            var text = ValidationText.CreateValidationText(source, count);
+
+            using (Assert.Multiple())
+            {
+                await Assert.That(text.ToArray()).IsEquivalentTo(expected, CollectionOrdering.Matching);
+                await Assert.That(count != 0 || ReferenceEquals(text, ValidationText.None)).IsTrue();
+                await Assert.That(count != 1 || items[0].Length != 0 || ReferenceEquals(text, ValidationText.Empty)).IsTrue();
+            }
+
+            // A text built from fewer items than the source holds must not see later changes to the source.
+            if (count > 1 && count < items.Length)
+            {
+                var changed = items.ToArray();
+                var partial = ValidationText.CreateValidationText(changed, count);
+                changed[0] = $"{changed[0]}mutated";
+
+                await Assert.That(partial.ToArray()).IsEquivalentTo(expected, CollectionOrdering.Matching);
+            }
+        });
+    }
+
+    /// <summary>Verifies that copying an array yields a new array holding the leading items.</summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task CopyArrayIsANewArrayOfTheLeadingItems()
+    {
+        var generator = Gen.Select(Gen.String.Array[0, MaxItems], Gen.Int[0, MaxItems]);
+
+        await generator.SampleAsync(static async (items, take) =>
+        {
+            var count = Math.Min(take, items.Length);
+
+            var copy = ValidationText.CopyArray(items, count);
+
+            using (Assert.Multiple())
+            {
+                await Assert.That(copy).IsEquivalentTo(items.Take(count), CollectionOrdering.Matching);
+                await Assert.That(ReferenceEquals(copy, items)).IsFalse();
+            }
+        });
+    }
+
+    /// <summary>Verifies that creating from several texts returns the shared singletons when the flattened items are none or one empty item.</summary>
+    /// <returns>A <see cref="Task"/> representing the asynchronous unit test.</returns>
+    [Test]
+    public async Task CreateFromTextsReturnsTheSharedSingletonsForNoneAndEmpty()
+    {
+        var generator = Gen.Select(Gen.Int[0, 4], Gen.Int[0, 3]);
+
+        await generator.SampleAsync(static async (noneCount, emptyPosition) =>
+        {
+            var texts = Enumerable.Repeat(ValidationText.None, noneCount).ToList();
+            var withoutItems = ValidationText.Create((IEnumerable<IValidationText>)texts);
+            texts.Insert(Math.Min(emptyPosition, texts.Count), ValidationText.Empty);
+            var withEmptyItem = ValidationText.Create((IEnumerable<IValidationText>)texts);
+
+            using (Assert.Multiple())
+            {
+                await Assert.That(ReferenceEquals(withoutItems, ValidationText.None)).IsTrue();
+                await Assert.That(ReferenceEquals(withEmptyItem, ValidationText.Empty)).IsTrue();
+                await Assert.That(ReferenceEquals(ValidationText.Create((IEnumerable<IValidationText>?)null), ValidationText.None)).IsTrue();
+            }
+        });
+    }
+
     /// <summary>Creates a generator of possibly-null strings, including empty strings.</summary>
     /// <returns>The generator.</returns>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
