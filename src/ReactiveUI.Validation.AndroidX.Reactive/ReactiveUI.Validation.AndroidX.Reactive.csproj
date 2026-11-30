@@ -33,9 +33,9 @@
   <ItemGroup>
     <AssemblyAttribute Include="System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage" />
   </ItemGroup>
-  <ItemGroup Label="Linked provider sources">
-    <Compile Include="$(MSBuildThisFileDirectory)..\ReactiveUI.Validation\Formatters\ValidationTextFormatterResolver.cs" Link="Shared\Validation\Formatters\ValidationTextFormatterResolver.cs" />
-    <Compile Include="$(MSBuildThisFileDirectory)..\ReactiveUI.Validation\Helpers\ArgumentExceptionHelper.cs" Link="Shared\Validation\Helpers\ArgumentExceptionHelper.cs" />
+  <!-- Internal helpers shared with the other Validation packages; each package compiles its own copy. -->
+  <ItemGroup>
+    <Compile Include="..\Shared\**\*.cs" Link="Shared\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
