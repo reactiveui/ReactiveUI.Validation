@@ -22,18 +22,18 @@
   <Choose>
     <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
       <ItemGroup>
-        <PackageVersion Include="System.Collections.Immutable" Version="11.0.0" />
+        <PackageVersion Include="System.Collections.Immutable" Version="11.0.1" />
       </ItemGroup>
     </When>
     <When Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
       <ItemGroup>
-        <PackageVersion Include="System.Collections.Immutable" Version="10.0.15" />
+        <PackageVersion Include="System.Collections.Immutable" Version="10.0.16" />
       </ItemGroup>
     </When>
     <Otherwise>
       <!-- .NET Framework: ReactiveUI.Primitives 10.2 needs System.Collections.Immutable 11.0.0 there. -->
       <ItemGroup>
-        <PackageVersion Include="System.Collections.Immutable" Version="11.0.0" />
+        <PackageVersion Include="System.Collections.Immutable" Version="11.0.1" />
       </ItemGroup>
     </Otherwise>
   </Choose>
