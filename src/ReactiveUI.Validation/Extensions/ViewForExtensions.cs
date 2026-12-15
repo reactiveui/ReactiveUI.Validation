@@ -180,4 +180,58 @@ public static class ViewForExtensions
 
         return ValidationBinding.ForValidationHelperProperty(view, viewModelHelperProperty, viewProperty, formatter);
     }
+
+    /// <summary>Binds the validation state of a ViewModel property to a View property of any type, for example a color.</summary>
+    /// <typeparam name="TView">IViewFor of TViewModel.</typeparam>
+    /// <typeparam name="TViewModel">ViewModel type.</typeparam>
+    /// <typeparam name="TViewModelProperty">ViewModel property type.</typeparam>
+    /// <typeparam name="TViewProperty">View property type.</typeparam>
+    /// <param name="view">IViewFor instance.</param>
+    /// <param name="viewModel">ViewModel instance. Can be null, used for generic type resolution.</param>
+    /// <param name="viewModelProperty">ViewModel property.</param>
+    /// <param name="viewProperty">View property to set from the validation state.</param>
+    /// <param name="selector">Converts the validation state into the value to set on the view property.</param>
+    /// <returns>Returns a <see cref="IDisposable"/> object.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="viewModelProperty"/>, <paramref name="viewProperty"/> or <paramref name="selector"/> is null.</exception>
+    /// <remarks>
+    /// This has its own name, not a <c>BindValidation</c> overload, because a <c>null</c> formatter argument in existing
+    /// calls would become ambiguous with a <c>null</c> selector. When a property has several validations, the selector
+    /// receives the first invalid state, or the first state when all are valid.
+    /// </remarks>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [RequiresDynamicCode("WhenAnyValue uses expression trees which require dynamic code generation in AOT scenarios.")]
+    [RequiresUnreferencedCode("WhenAnyValue may reference members that could be trimmed in AOT scenarios.")]
+    public static IDisposable BindValidationState<TView, TViewModel, TViewModelProperty, TViewProperty>(
+        this TView view,
+        TViewModel? viewModel,
+        Expression<Func<TViewModel, TViewModelProperty>> viewModelProperty,
+        Expression<Func<TView, TViewProperty>> viewProperty,
+        Func<IValidationState, TViewProperty> selector)
+        where TView : IViewFor<TViewModel>
+        where TViewModel : class, IReactiveObject, IValidatableViewModel =>
+        ValidationBinding.ForPropertyState(view, viewModelProperty, viewProperty, selector);
+
+    /// <summary>Binds the validation state of a <see cref="ValidationHelper" /> to a View property of any type, for example a color.</summary>
+    /// <typeparam name="TView">IViewFor of TViewModel.</typeparam>
+    /// <typeparam name="TViewModel">ViewModel type.</typeparam>
+    /// <typeparam name="TViewProperty">View property type.</typeparam>
+    /// <param name="view">IViewFor instance.</param>
+    /// <param name="viewModel">ViewModel instance. Can be null, used for generic type resolution.</param>
+    /// <param name="viewModelHelperProperty">ViewModel's ValidationHelper property.</param>
+    /// <param name="viewProperty">View property to set from the validation state.</param>
+    /// <param name="selector">Converts the validation state into the value to set on the view property.</param>
+    /// <returns>Returns a <see cref="IDisposable"/> object.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="viewModelHelperProperty"/>, <paramref name="viewProperty"/> or <paramref name="selector"/> is null.</exception>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    [RequiresDynamicCode("WhenAnyValue uses expression trees which require dynamic code generation in AOT scenarios.")]
+    [RequiresUnreferencedCode("WhenAnyValue may reference members that could be trimmed in AOT scenarios.")]
+    public static IDisposable BindValidationState<TView, TViewModel, TViewProperty>(
+        this TView view,
+        TViewModel? viewModel,
+        Expression<Func<TViewModel?, ValidationHelper?>> viewModelHelperProperty,
+        Expression<Func<TView, TViewProperty>> viewProperty,
+        Func<IValidationState, TViewProperty> selector)
+        where TView : IViewFor<TViewModel>
+        where TViewModel : class, IReactiveObject, IValidatableViewModel =>
+        ValidationBinding.ForValidationHelperState(view, viewModelHelperProperty, viewProperty, selector);
 }

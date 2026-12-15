@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="../ReactiveUI.Validation/ReactiveUI.Validation.csproj" />
+  <Project Path="ReactiveUI.Validation.Benchmarks/ReactiveUI.Validation.Benchmarks.csproj" />
+</Solution>
