@@ -398,6 +398,78 @@ public sealed class ValidationBinding : IValidationBinding
     public void Dispose() =>
         Dispose(true);
 
+    /// <summary>Creates a binding between a ViewModel property's validation state and a View property of any type.</summary>
+    /// <typeparam name="TView">ViewFor of ViewModel type.</typeparam>
+    /// <typeparam name="TViewModel">ViewModel type.</typeparam>
+    /// <typeparam name="TViewModelProperty">ViewModel property type.</typeparam>
+    /// <typeparam name="TViewProperty">View property type.</typeparam>
+    /// <param name="view">View instance.</param>
+    /// <param name="viewModelProperty">ViewModel property.</param>
+    /// <param name="viewProperty">View property.</param>
+    /// <param name="selector">Converts the validation state of the property into the value to set on the view property.</param>
+    /// <returns>Returns a validation component.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when any argument is null.</exception>
+    [RequiresDynamicCode("WhenAnyValue uses expression trees which require dynamic code generation in AOT scenarios.")]
+    [RequiresUnreferencedCode("WhenAnyValue may reference members that could be trimmed in AOT scenarios.")]
+    internal static IValidationBinding ForPropertyState<TView, TViewModel, TViewModelProperty, TViewProperty>(
+        TView view,
+        Expression<Func<TViewModel, TViewModelProperty>> viewModelProperty,
+        Expression<Func<TView, TViewProperty>> viewProperty,
+        Func<IValidationState, TViewProperty> selector)
+        where TView : IViewFor<TViewModel>
+        where TViewModel : class, IReactiveObject, IValidatableViewModel
+    {
+        ArgumentExceptionHelper.ThrowIfNull(view);
+
+        ArgumentExceptionHelper.ThrowIfNull(viewModelProperty);
+
+        ArgumentExceptionHelper.ThrowIfNull(viewProperty);
+
+        ArgumentExceptionHelper.ThrowIfNull(selector);
+
+        var values = ((IViewFor<TViewModel>)view)
+            .WhenAnyValueUnsafe(v => v.ViewModel)
+            .Where(static vm => vm is not null)
+            .SelectMany(vm => vm!.ValidationContext.ObserveFor(viewModelProperty, true))
+            .Select(states => selector(FirstInvalidState(states)));
+
+        return new ValidationBinding(BindValueToView(values, (IViewFor<TViewModel>)view, viewProperty));
+    }
+
+    /// <summary>Creates a binding between a <see cref="ValidationHelper" />'s validation state and a View property of any type.</summary>
+    /// <typeparam name="TView">ViewFor of ViewModel type.</typeparam>
+    /// <typeparam name="TViewModel">ViewModel type.</typeparam>
+    /// <typeparam name="TViewProperty">View property type.</typeparam>
+    /// <param name="view">View instance.</param>
+    /// <param name="viewModelHelperProperty">ViewModel's ValidationHelper property.</param>
+    /// <param name="viewProperty">View property.</param>
+    /// <param name="selector">Converts the validation state of the helper into the value to set on the view property.</param>
+    /// <returns>Returns a validation component.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when any argument is null.</exception>
+    [RequiresDynamicCode("WhenAnyValue uses expression trees which require dynamic code generation in AOT scenarios.")]
+    [RequiresUnreferencedCode("WhenAnyValue may reference members that could be trimmed in AOT scenarios.")]
+    internal static IValidationBinding ForValidationHelperState<TView, TViewModel, TViewProperty>(
+        TView view,
+        Expression<Func<TViewModel?, ValidationHelper?>> viewModelHelperProperty,
+        Expression<Func<TView, TViewProperty>> viewProperty,
+        Func<IValidationState, TViewProperty> selector)
+        where TView : IViewFor<TViewModel>
+        where TViewModel : class, IReactiveObject, IValidatableViewModel
+    {
+        ArgumentExceptionHelper.ThrowIfNull(view);
+
+        ArgumentExceptionHelper.ThrowIfNull(viewModelHelperProperty);
+
+        ArgumentExceptionHelper.ThrowIfNull(viewProperty);
+
+        ArgumentExceptionHelper.ThrowIfNull(selector);
+
+        var values = ObserveHelperState(view, viewModelHelperProperty)
+            .Select(state => selector(state));
+
+        return new ValidationBinding(BindValueToView(values, (IViewFor<TViewModel>)view, viewProperty));
+    }
+
     /// <summary>Creates a binding to a View property.</summary>
     /// <typeparam name="TView">ViewFor of ViewModel type.</typeparam>
     /// <typeparam name="TViewProperty">ViewModel type.</typeparam>
@@ -406,10 +478,29 @@ public sealed class ValidationBinding : IValidationBinding
     /// <param name="target">Target instance.</param>
     /// <param name="viewProperty">View property.</param>
     /// <returns>Returns a validation component.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     [RequiresDynamicCode("WhenAnyValue uses expression trees which require dynamic code generation in AOT scenarios.")]
     [RequiresUnreferencedCode("WhenAnyValue may reference members that could be trimmed in AOT scenarios.")]
     internal static IObservable<Unit> BindToView<TView, TViewProperty, TTarget>(
         IObservable<string> valueChange,
+        TTarget target,
+        Expression<Func<TView, TViewProperty>> viewProperty)
+        where TTarget : class =>
+        BindValueToView(valueChange, target, viewProperty);
+
+    /// <summary>Creates a binding that sets values of any type on a View property.</summary>
+    /// <typeparam name="TView">ViewFor of ViewModel type.</typeparam>
+    /// <typeparam name="TViewProperty">View property type.</typeparam>
+    /// <typeparam name="TTarget">Target type.</typeparam>
+    /// <typeparam name="TValue">The type of the values to set.</typeparam>
+    /// <param name="valueChange">Observable value change.</param>
+    /// <param name="target">Target instance.</param>
+    /// <param name="viewProperty">View property.</param>
+    /// <returns>Returns a validation component.</returns>
+    [RequiresDynamicCode("WhenAnyValue uses expression trees which require dynamic code generation in AOT scenarios.")]
+    [RequiresUnreferencedCode("WhenAnyValue may reference members that could be trimmed in AOT scenarios.")]
+    internal static IObservable<Unit> BindValueToView<TView, TViewProperty, TTarget, TValue>(
+        IObservable<TValue> valueChange,
         TTarget target,
         Expression<Func<TView, TViewProperty>> viewProperty)
         where TTarget : class
@@ -474,6 +565,22 @@ public sealed class ValidationBinding : IValidationBinding
         }
 
         return string.Empty;
+    }
+
+    /// <summary>Picks the state that represents a group of states: the first invalid one, otherwise the first one.</summary>
+    /// <param name="states">The validation states of a property.</param>
+    /// <returns>The representative state, or <see cref="ValidationState.Valid"/> if there are no states.</returns>
+    private static IValidationState FirstInvalidState(IList<IValidationState> states)
+    {
+        foreach (var state in states)
+        {
+            if (!state.IsValid)
+            {
+                return state;
+            }
+        }
+
+        return states.Count > 0 ? states[0] : ValidationState.Valid;
     }
 
     /// <summary>Formats the text of every state.</summary>

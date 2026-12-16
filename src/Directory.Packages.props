@@ -47,6 +47,10 @@
     <PackageVersion Include="PublicApiSharp.Analyzers" Version="2.2.0" />
   </ItemGroup>
 
+  <ItemGroup Label="Benchmark packages">
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+  </ItemGroup>
+
   <ItemGroup Label="Test packages">
     <PackageVersion Include="CsCheck" Version="5.0.2" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
